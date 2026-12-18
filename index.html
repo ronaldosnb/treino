@@ -42,12 +42,45 @@
       </div>
     </header>
 
-    <nav class="day-nav" aria-label="Dias de treino">
-      <a class="day-link" href="treino-pernas.html" aria-current="page"><span class="day-num">Dia 1</span><span class="day-name">Pernas</span></a>
-      <a class="day-link" href="treino-peito-biceps.html"><span class="day-num">Dia 2</span><span class="day-name">Peito e Bíceps</span></a>
-      <a class="day-link" href="treino-costas.html"><span class="day-num">Dia 3</span><span class="day-name">Costas</span></a>
-      <a class="day-link" href="treino-ombro-triceps.html"><span class="day-num">Dia 4</span><span class="day-name">Ombro e Tríceps</span></a>
+    <nav class="day-nav" aria-label="Dias de treino" data-plans="4 3">
+      <div class="plan-switch" role="group" aria-label="Divisão do treino">
+        <button type="button" class="plan-btn" data-plan="3" aria-pressed="false">3 dias</button>
+        <button type="button" class="plan-btn" data-plan="4" aria-pressed="true">4 dias</button>
+      </div>
+      <div class="day-links" data-plan="3" hidden>
+        <a class="day-link" href="treino-3d-peito-ombro-triceps.html"><span class="day-num">Dia 1</span><span class="day-name">Peito, Ombro e Tríceps</span></a>
+        <a class="day-link" href="treino-pernas.html" aria-current="page"><span class="day-num">Dia 2</span><span class="day-name">Pernas</span></a>
+        <a class="day-link" href="treino-3d-costas-biceps.html"><span class="day-num">Dia 3</span><span class="day-name">Costas e Bíceps</span></a>
+      </div>
+      <div class="day-links" data-plan="4">
+        <a class="day-link" href="treino-pernas.html" aria-current="page"><span class="day-num">Dia 1</span><span class="day-name">Pernas</span></a>
+        <a class="day-link" href="treino-peito-biceps.html"><span class="day-num">Dia 2</span><span class="day-name">Peito e Bíceps</span></a>
+        <a class="day-link" href="treino-costas.html"><span class="day-num">Dia 3</span><span class="day-name">Costas</span></a>
+        <a class="day-link" href="treino-ombro-triceps.html"><span class="day-num">Dia 4</span><span class="day-name">Ombro e Tríceps</span></a>
+      </div>
     </nav>
+    <script>
+      (function () {
+        var nav = document.querySelector('.day-nav');
+        var plans = nav.dataset.plans.split(' ');
+        var first = { '3': 'treino-3d-peito-ombro-triceps.html', '4': 'treino-pernas.html' };
+        var saved = null;
+        try { saved = localStorage.getItem('treino_plano'); } catch (e) {}
+        function apply(plan) {
+          nav.querySelectorAll('.day-links').forEach(function (el) { el.hidden = el.dataset.plan !== plan; });
+          nav.querySelectorAll('.plan-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.plan === plan)); });
+          try { localStorage.setItem('treino_plano', plan); } catch (e) {}
+        }
+        apply(plans.indexOf(saved) >= 0 ? saved : plans[0]);
+        nav.querySelectorAll('.plan-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var plan = b.dataset.plan;
+            if (plans.indexOf(plan) >= 0) { apply(plan); }
+            else { try { localStorage.setItem('treino_plano', plan); } catch (e) {} location.href = first[plan]; }
+          });
+        });
+      })();
+    </script>
 
     <ol class="exercise-list">
       <li class="exercise-item" data-id="extensora">

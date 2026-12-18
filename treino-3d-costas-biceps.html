@@ -314,6 +314,132 @@ a:focus-visible {
   }
 }
 
+
+/* menu-dias */
+.day-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: -6px 0 24px;
+}
+
+.plan-switch {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.plan-btn {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.plan-btn:hover {
+  color: var(--ink);
+}
+
+.plan-btn[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.plan-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.day-links {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.day-links[hidden] {
+  display: none;
+}
+
+.day-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.day-link:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.day-link[aria-current='page'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.day-num {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.day-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .day-nav {
+    margin: -4px 0 18px;
+  }
+
+  .day-links {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin: 0 -14px;
+    padding: 0 14px 4px;
+    scrollbar-width: none;
+  }
+
+  .day-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .day-link {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    padding: 8px 12px;
+  }
+
+  .day-name {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+}
   </style>
   <script>
     (function () {
@@ -348,6 +474,46 @@ a:focus-visible {
         </button>
       </div>
     </header>
+
+    <nav class="day-nav" aria-label="Dias de treino" data-plans="3">
+      <div class="plan-switch" role="group" aria-label="Divisão do treino">
+        <button type="button" class="plan-btn" data-plan="3" aria-pressed="true">3 dias</button>
+        <button type="button" class="plan-btn" data-plan="4" aria-pressed="false">4 dias</button>
+      </div>
+      <div class="day-links" data-plan="3">
+        <a class="day-link" href="treino-3d-peito-ombro-triceps.html"><span class="day-num">Dia 1</span><span class="day-name">Peito, Ombro e Tríceps</span></a>
+        <a class="day-link" href="treino-pernas.html"><span class="day-num">Dia 2</span><span class="day-name">Pernas</span></a>
+        <a class="day-link" href="treino-3d-costas-biceps.html" aria-current="page"><span class="day-num">Dia 3</span><span class="day-name">Costas e Bíceps</span></a>
+      </div>
+      <div class="day-links" data-plan="4" hidden>
+        <a class="day-link" href="treino-pernas.html"><span class="day-num">Dia 1</span><span class="day-name">Pernas</span></a>
+        <a class="day-link" href="treino-peito-biceps.html"><span class="day-num">Dia 2</span><span class="day-name">Peito e Bíceps</span></a>
+        <a class="day-link" href="treino-costas.html"><span class="day-num">Dia 3</span><span class="day-name">Costas</span></a>
+        <a class="day-link" href="treino-ombro-triceps.html"><span class="day-num">Dia 4</span><span class="day-name">Ombro e Tríceps</span></a>
+      </div>
+    </nav>
+    <script>
+      (function () {
+        var nav = document.querySelector('.day-nav');
+        var plans = nav.dataset.plans.split(' ');
+        var first = { '3': 'treino-3d-peito-ombro-triceps.html', '4': 'treino-pernas.html' };
+        var saved = null;
+        try { saved = localStorage.getItem('treino_plano'); } catch (e) {}
+        function apply(plan) {
+          nav.querySelectorAll('.day-links').forEach(function (el) { el.hidden = el.dataset.plan !== plan; });
+          nav.querySelectorAll('.plan-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.plan === plan)); });
+          try { localStorage.setItem('treino_plano', plan); } catch (e) {}
+        }
+        apply(plans.indexOf(saved) >= 0 ? saved : plans[0]);
+        nav.querySelectorAll('.plan-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var plan = b.dataset.plan;
+            if (plans.indexOf(plan) >= 0) { apply(plan); }
+            else { try { localStorage.setItem('treino_plano', plan); } catch (e) {} location.href = first[plan]; }
+          });
+        });
+      })();
+    </script>
 
     <ol class="exercise-list">
       <li class="exercise-item" data-id="puxada-alta">
